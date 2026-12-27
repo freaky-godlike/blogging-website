@@ -119,9 +119,70 @@ const getUserPosts = async (req, res, next) => {
 // ========== EDIT POST ==========
 // PATCH: /api/posts/:id
 // PROTECTED ROUTE
-const editPost = (req, res, next) => {
+const editPost = async (req, res, next) => {
   try {
-    console.log("Edit a post.");
+    let updatedPost;
+
+    const postId = req.params.id;
+    const { title, category, description } = req.body;
+
+    // ReactQuill has a paragraph opening and closing tag with a break tag in between so there are 11 characters in there already
+    if (!title || !category || description.length < 12) {
+      return next(new HttpError("Fill in all fields.", 422));
+    }
+
+    // get old post from database
+    const oldPost = await Post.findById(postId);
+
+    if (req.user.id === oldPost.creator.toString()) {
+      if (!req.files) {
+        updatedPost = await Post.findByIdAndUpdate(
+          postId,
+          { title, category, description },
+          { new: true },
+        );
+      } else {
+        // delete old thumbnail from uploads
+        fs.unlink(path.join(__dirname, "..", "uploads/posts", oldPost.thumbnail), async (error) => {
+          if (error) {
+            return next(new HttpError(error));
+          }
+        });
+
+        // upload new thumbnail
+        const { thumbnail } = req.files;
+
+        // check thumbnail file size
+        if (thumbnail.size > 2000000) {
+          return next(new HttpError("Thumbnail too big, it should be less than 2MB.", 422));
+        }
+
+        let fileName = thumbnail.name;
+        let splittedFileName = fileName.split(".");
+        let newFileName =
+          splittedFileName[0] + uuid() + "." + splittedFileName[splittedFileName.length - 1];
+
+        thumbnail.mv(path.join(__dirname, "..", "uploads/posts", newFileName), (error) => {
+          if (error) {
+            return next(new HttpError(error));
+          }
+        });
+
+        updatedPost = await Post.findByIdAndUpdate(
+          postId,
+          { title, category, description, thumbnail: newFileName },
+          { new: true },
+        );
+      }
+
+      if (!updatedPost) {
+        return next(new HttpError("Couldn't update the post.", 400));
+      }
+
+      res.status(200).json(updatedPost);
+    } else {
+      return next(new HttpError("Unauthorized to edit this post!", 403));
+    }
   } catch (error) {
     return next(new HttpError(error));
   }
@@ -130,9 +191,36 @@ const editPost = (req, res, next) => {
 // ========== DELETE POST ==========
 // DELETE: /api/posts/:id
 // PROTECTED ROUTE
-const deletePost = (req, res, next) => {
+const deletePost = async (req, res, next) => {
   try {
-    console.log("Delete a post.");
+    const postId = req.params.id;
+
+    if (!postId) {
+      return next(new HttpError("Post unavailable.", 400));
+    }
+
+    const post = await Post.findById(postId);
+    const fileName = post?.thumbnail;
+
+    if (req.user.id === post.creator.toString()) {
+      // delete thumbail from the uploads folder
+      fs.unlink(path.join(__dirname, "..", "uploads/posts", fileName), async (error) => {
+        if (error) {
+          return next(new HttpError(error));
+        } else {
+          await Post.findByIdAndDelete(postId);
+
+          // find user and reduce post count by 1
+          const currentUser = await User.findById(req.user.id);
+          const userPostCount = currentUser?.posts - 1;
+          await User.findByIdAndUpdate(req.user.id, { posts: userPostCount });
+        }
+
+        res.json(`Post ${postId} deleted.`);
+      });
+    } else {
+      return next(new HttpError("Post couldn't be deleted.", 403));
+    }
   } catch (error) {
     return next(new HttpError(error));
   }
