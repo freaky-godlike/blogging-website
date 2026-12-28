@@ -110,7 +110,7 @@ const changeAvatar = async (req, res, next) => {
 
     // delete old avatar if exists
     if (user.avatar) {
-      fs.unlink(path.join(__dirname, "..", "uploads", user.avatar), (error) => {
+      fs.unlink(path.join(__dirname, "..", "uploads/users", user.avatar), (error) => {
         if (error) {
           return next(new HttpError(error));
         }

@@ -6,28 +6,28 @@ const Footer = () => {
     <footer>
       <ul className="footer-categories">
         <li>
-          <Link to="/posts/categories/agriculture">Agriculture</Link>
+          <Link to="/posts/categories/Agriculture">Agriculture</Link>
         </li>
         <li>
-          <Link to="/posts/categories/business">Business</Link>
+          <Link to="/posts/categories/Business">Business</Link>
         </li>
         <li>
-          <Link to="/posts/categories/education">Education</Link>
+          <Link to="/posts/categories/Education">Education</Link>
         </li>
         <li>
-          <Link to="/posts/categories/entertaiment">Entertainment</Link>
+          <Link to="/posts/categories/Entertainment">Entertainment</Link>
         </li>
         <li>
-          <Link to="/posts/categories/art">Art</Link>
+          <Link to="/posts/categories/Art">Art</Link>
         </li>
         <li>
-          <Link to="/posts/categories/investment">Investment</Link>
+          <Link to="/posts/categories/Investment">Investment</Link>
         </li>
         <li>
-          <Link to="/posts/categories/weather">Weather</Link>
+          <Link to="/posts/categories/Weather">Weather</Link>
         </li>
         <li>
-          <Link to="/posts/categories/uncategorised">Uncategorised</Link>
+          <Link to="/posts/categories/Uncategorised">Uncategorised</Link>
         </li>
       </ul>
 

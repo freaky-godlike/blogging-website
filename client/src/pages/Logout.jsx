@@ -1,11 +1,15 @@
-import React from "react";
+import React, { useContext, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { UserContext } from "../context/userContext";
 
 const Logout = () => {
-  return (
-    <div>
-      <h1>Logout</h1>
-    </div>
-  );
+  const { setCurrentUser } = useContext(UserContext);
+  const navigate = useNavigate();
+
+  setCurrentUser(null);
+  navigate("/login");
+  return <></>;
 };
 
 export default Logout;

@@ -1,18 +1,49 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import ReactTimeAgo from "react-time-ago";
+import JSTimeAgo from "javascript-time-ago";
+import en from "javascript-time-ago/locale/en.json";
+import ru from "javascript-time-ago/locale/ru.json";
+import axios from "axios";
 
-import avatar from "../assets/avatar1.jpg";
+import defaultAvatar from "../assets/default_avatar.jpg";
 
-const PostAuthor = () => {
+JSTimeAgo.addDefaultLocale(en);
+JSTimeAgo.addLocale(ru);
+
+const PostAuthor = ({ authorId, createdAt }) => {
+  const [author, setAuthor] = useState(null);
+
+  useEffect(() => {
+    const getAuthor = async () => {
+      try {
+        const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/users/${authorId}`);
+        setAuthor(response?.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    if (authorId) {
+      getAuthor();
+    }
+  }, [authorId]);
+
+  const avatarUrl = author?.avatar
+    ? `${process.env.REACT_APP_ASSETS_URL}/uploads/users/${author.avatar}`
+    : defaultAvatar;
+
   return (
-    <Link to={`/posts/users/sdfsdf`} className="post-author">
+    <Link to={`/posts/users/${authorId}`} className="post-author">
       <div className="post-author-avatar">
-        <img src={avatar} alt="Post Author Avatar" />
+        <img src={`${avatarUrl}`} alt="Post Author Avatar" />
       </div>
 
       <div className="post-author-details">
-        <h5>By: Godlike</h5>
-        <small>Just Now</small>
+        <h5>By: {author?.name}</h5>
+        <small>
+          <ReactTimeAgo date={new Date(createdAt)} locale="en-US" />
+        </small>
       </div>
     </Link>
   );

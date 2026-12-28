@@ -18,11 +18,16 @@ import PostDetail from "./pages/PostDetail";
 import UserProfile from "./pages/UserProfile";
 import AuthorPosts from "./pages/AuthorPosts";
 import CategoryPosts from "./pages/CategoryPosts";
+import UserProvider from "./context/userContext";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <Layout />,
+    element: (
+      <UserProvider>
+        <Layout />
+      </UserProvider>
+    ),
     errorElement: <ErrorPage />,
     children: [
       {

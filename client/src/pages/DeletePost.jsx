@@ -1,10 +1,56 @@
-import React from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import axios from "axios";
 
-const DeletePost = () => {
+import { UserContext } from "../context/userContext";
+import Loader from "../components/Loader";
+
+const DeletePost = ({ postId: id }) => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const { currentUser } = useContext(UserContext);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const token = currentUser?.token;
+
+  // redirect to login page for any user who isn't logged in
+  useEffect(() => {
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate, token]);
+
+  const removePost = async () => {
+    setIsLoading(true);
+
+    try {
+      const response = await axios.delete(`${process.env.REACT_APP_BASE_URL}/posts/${id}`, {
+        withCredentials: true,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.status === 200) {
+        if (location.pathname === `/myposts/${currentUser.id}`) {
+          navigate(0);
+        } else {
+          navigate("/");
+        }
+      }
+
+      setIsLoading(false);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  if (isLoading) {
+    return <Loader />;
+  }
+
   return (
-    <div>
-      <h1>H1</h1>
-    </div>
+    <Link className="btn danger sm" onClick={() => removePost(id)}>
+      Delete
+    </Link>
   );
 };
 

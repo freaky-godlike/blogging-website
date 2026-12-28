@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import PostAuthor from "./PostAuthor";
 
-const PostItem = ({ postId, thumbnail, category, title, description, authorId }) => {
+const PostItem = ({ postId, thumbnail, category, title, description, authorId, createdAt }) => {
   const postTitle = title.length > 30 ? title.substr(0, 30) + "..." : title;
   const postDescription =
     description.length > 145 ? description.substr(0, 145) + "..." : description;
@@ -11,18 +11,18 @@ const PostItem = ({ postId, thumbnail, category, title, description, authorId })
   return (
     <article className="post">
       <div className="post-thumbnail">
-        <img src={thumbnail} alt={title} />
+        <img src={`${process.env.REACT_APP_ASSETS_URL}/uploads/posts/${thumbnail}`} alt={title} />
       </div>
 
       <div className="post-content">
-        <Link to={`posts/${postId}`}>
+        <Link to={`/posts/${postId}`}>
           <h3>{postTitle}</h3>
         </Link>
 
-        <p>{postDescription}</p>
+        <p dangerouslySetInnerHTML={{ __html: postDescription }}></p>
 
         <div className="post-footer">
-          <PostAuthor />
+          <PostAuthor authorId={authorId} createdAt={createdAt} />
 
           <Link to={`/posts/categories/${category}`} className="btn category">
             {category}

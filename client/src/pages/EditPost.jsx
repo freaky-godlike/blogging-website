@@ -1,12 +1,17 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
+
+import { UserContext } from "../context/userContext";
 
 const EditPost = () => {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Uncategorized");
   const [description, setDescription] = useState("");
   const [thumbnail, setThumbnail] = useState("");
+  const [error, setError] = useState("");
 
   const modules = {
     toolbar: [
@@ -26,7 +31,6 @@ const EditPost = () => {
     "strike",
     "blockquote",
     "list",
-    "bullet",
     "indent",
     "link",
     "image",
@@ -43,13 +47,62 @@ const EditPost = () => {
     "Uncategorized",
   ];
 
+  const { currentUser } = useContext(UserContext);
+  const navigate = useNavigate();
+  const token = currentUser?.token;
+  const { id } = useParams();
+
+  // redirect to login page for any user who isn't logged in
+  useEffect(() => {
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate, token]);
+
+  useEffect(() => {
+    const getPost = async () => {
+      try {
+        const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/posts/${id}`);
+        setTitle(response.data.title);
+        setDescription(response.data.description);
+      } catch (error) {
+        setError(error);
+      }
+    };
+
+    getPost();
+  }, [id]);
+
+  const editPost = async (e) => {
+    e.preventDefault();
+
+    const postData = new FormData();
+    postData.set("title", title);
+    postData.set("category", category);
+    postData.set("description", description);
+    postData.set("thumbnail", thumbnail);
+
+    try {
+      const response = await axios.patch(`${process.env.REACT_APP_BASE_URL}/posts/${id}`, postData, {
+        withCredentials: true,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.status === 200) {
+        return navigate("/");
+      }
+    } catch (error) {
+      setError(error.response.data.message);
+    }
+  };
+
   return (
     <section className="edit-post">
       <div className="container">
         <h2>Edit Post</h2>
-        <p className="form-error-message">This is an error message!</p>
+        {error && <p className="form-error-message">{error}</p>}
 
-        <form className="form edit-post-form">
+        <form className="form edit-post-form" onSubmit={editPost}>
           <input
             type="text"
             name="title"

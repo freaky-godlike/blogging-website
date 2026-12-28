@@ -9,7 +9,7 @@ const Post = require("../models/postModel");
 const HttpError = require("../models/errorModel");
 
 // ========== CREATE A NEW POST ==========
-// POST: /api/posts
+// POST: /api/create-post
 // PROTECTED ROUTE
 const createPost = async (req, res, next) => {
   try {
@@ -97,6 +97,7 @@ const getCategoryPosts = async (req, res, next) => {
   try {
     const { category } = req.params;
     const categoryPosts = await Post.find({ category }).sort({ createdAt: -1 });
+
     res.status(200).json(categoryPosts);
   } catch (error) {
     return next(new HttpError(error));

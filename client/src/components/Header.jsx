@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaBars } from "react-icons/fa";
 import { AiOutlineClose } from "react-icons/ai";
 
+import { UserContext } from "../context/userContext";
 import Logo from "../assets/logo.png";
 
 const Header = () => {
   const [isNavbarShowing, setIsNavbarShowing] = useState(window.innerWidth > 800 ? true : false);
+  const { currentUser } = useContext(UserContext);
 
   const closeNavbarHandler = () => {
     if (window.innerWidth < 800) {
@@ -23,11 +25,11 @@ const Header = () => {
           <img src={Logo} alt="Navbar Logo" />
         </Link>
 
-        {isNavbarShowing && (
+        {currentUser?.id && isNavbarShowing && (
           <ul className="nav-menu">
             <li>
-              <Link to="/profile/sdfsdf" onClick={closeNavbarHandler}>
-                Godlike
+              <Link to={`/profile/${currentUser.id}`} onClick={closeNavbarHandler}>
+                {`${currentUser?.name}`}
               </Link>
             </li>
             <li>
@@ -43,6 +45,21 @@ const Header = () => {
             <li>
               <Link to="/logout" onClick={closeNavbarHandler}>
                 Logout
+              </Link>
+            </li>
+          </ul>
+        )}
+
+        {!currentUser?.id && isNavbarShowing && (
+          <ul className="nav-menu">
+            <li>
+              <Link to="/authors" onClick={closeNavbarHandler}>
+                Authors
+              </Link>
+            </li>
+            <li>
+              <Link to="/login" onClick={closeNavbarHandler}>
+                Login
               </Link>
             </li>
           </ul>
