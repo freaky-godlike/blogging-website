@@ -10,7 +10,8 @@ const dummyPosts = [
     thumbnail: Thumbnail1,
     category: "education",
     title: "Getting Started with Distributed Systems",
-    description: "A practical overview of replication, consensus, and fault tolerance in modern backends.",
+    description:
+      "A practical overview of replication, consensus, and fault tolerance in modern backends.",
     authorId: 3,
   },
   {
@@ -18,7 +19,8 @@ const dummyPosts = [
     thumbnail: Thumbnail2,
     category: "business",
     title: "Designing Accessible UI Components",
-    description: "Patterns for keyboard navigation, focus management, and semantic contrast ratios.",
+    description:
+      "Patterns for keyboard navigation, focus management, and semantic contrast ratios.",
     authorId: 1,
   },
   {

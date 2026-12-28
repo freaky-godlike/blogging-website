@@ -39,7 +39,7 @@ const UserPorfile = () => {
     };
 
     getUser();
-  }, []);
+  }, [currentUser.id, token]);
 
   const changeAvatarHandler = async () => {
     setIsAvatarTouched(false);
